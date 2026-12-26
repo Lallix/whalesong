@@ -24,4 +24,5 @@ const LESSONS=[
  {id:'o1',u:3,g:'Scales',k:'sing',t:'The big wave',v:'ah',tip:'The whole scale, up and down, on “ah”. You’ve practised every piece of it.',s:.5,n:[[0,1],[2,1],[4,1],[5,1],[7,1],[9,1],[11,1],[12,2],[11,1],[9,1],[7,1],[5,1],[4,1],[2,1],[0,2]]}
 ];
 const UNITS=[['The shallows','Breathing, steady notes and first steps.'],['The reef','Staying in tune while you move around.'],['The kelp forest','Clear words and new-sounding scales.'],['The open ocean','Bigger jumps, faster notes, full scales.']];
-const ROUNDS=3,SKILLS=['Breath','Tone','Words','Range','Speed','Scales'];
+/* one listen and one try per number; each number lifts that round by so many semitones */
+const KEYS=[0,1,2,1,0],ROUNDS=KEYS.length,SKILLS=['Breath','Tone','Words','Range','Speed','Scales'];
