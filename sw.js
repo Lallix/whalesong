@@ -1,6 +1,6 @@
 /* Newest version first, saved copy when offline or slow. Caches are shared by every app on this
    address, so only ever delete the ones that start with "whalesong-". */
-const NAME='whalesong-2',FILES=['./','app.css','lessons.js','install.js','core.js','pages.js','sound.js','game.js','main.js','manifest.webmanifest'];
+const NAME='whalesong-3',FILES=['./','app.css','lessons.js','install.js','core.js','pages.js','sound.js','game.js','songs.js','songs.css','main.js','manifest.webmanifest'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(NAME).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'no-cache'})))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('whalesong-')&&k!==NAME).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

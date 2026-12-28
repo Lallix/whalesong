@@ -1,6 +1,6 @@
 /* ---------- pages ---------- */
 let tab='learn';
-const TABS=[['learn','Learn','sing'],['friends','Friends','friends'],['me','Me','me']];
+const TABS=[['learn','Learn','sing'],['songs','Sing','mic'],['friends','Friends','friends'],['me','Me','me']];
 function pick(){
  const next=LESSONS.find((l,i)=>open(i)&&!passed(l.id));
  const done=LESSONS.filter(l=>l.k!=='learn'&&passed(l.id)).sort((a,b)=>S.best[a.id]-S.best[b.id]);
@@ -13,7 +13,7 @@ function render(){
  $('#hPearl').innerHTML=icon('pearl')+S.pearls;
  $('#hToday').textContent=today()>=3?'Daily goal done!':`Today ${today()} of 3`;
  $('#tabs').innerHTML=TABS.map(([k,t,i])=>`<button data-tab="${k}" ${k===tab?'aria-current="page"':''}>${icon(i)}${t}</button>`).join('');
- $('#app').innerHTML=({learn:vLearn,friends:vFriends,me:vMe})[tab]();
+ $('#app').innerHTML=({learn:vLearn,songs:vSongs,friends:vFriends,me:vMe})[tab]();
 }
 function vLearn(){
  const[p,why]=pick();let cur=LESSONS.findIndex((l,i)=>open(i)&&!passed(l.id));

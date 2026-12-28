@@ -1,0 +1,12 @@
+/* the Sing tab makes four tabs at the bottom */
+nav div{grid-template-columns:repeat(4,1fr)}
+.song{display:grid;gap:2px;width:100%;text-align:left;color:#fff;border-radius:22px;padding:18px 20px;margin-bottom:16px;background:#2a5fdc;box-shadow:0 6px 0 #17409f}
+.song:active{transform:translateY(4px);box-shadow:0 2px 0 #17409f}
+.song b{font-weight:800;font-size:25px;line-height:1.15}.song small,.song span{font-size:15px}.song small{font-weight:600}.song i{font-style:normal;font-weight:600;font-size:15px;color:var(--gold);margin-top:6px}
+.song.funk{background:#6a35d0;box-shadow:0 6px 0 #43198f}.song.ballad{background:var(--deep);box-shadow:0 6px 0 #130734}
+.tick{display:flex;gap:12px;align-items:center;justify-content:center;min-height:48px;margin:14px 0 4px;font-weight:600}.sheet .tick input{width:24px;min-height:24px;height:24px;margin:0;accent-color:var(--coral)}
+.ly{font-size:21px;line-height:1.3;min-height:54px}.ly span{color:#574a86}.ly .was{color:var(--ink)}.ly .on{color:#fff;background:var(--coral);border-radius:8px;box-shadow:0 0 0 4px var(--coral)}
+#cap .btn{margin-top:10px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.facts div{background:#e6dffb;border-radius:16px;padding:12px}.facts dt{font-size:14px}.facts dd{margin:0;font-weight:800;font-size:26px}
+/* keep the sea inside its own space so the words underneath stay clear */
+#body{position:relative}#sea{position:absolute;inset:0}
