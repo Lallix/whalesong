@@ -31,4 +31,5 @@ addEventListener('install-done',()=>toast('Installed! Look for Humla on your hom
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)leave()});
 render();
 if(/WS-/.test(location.hash)){const h=location.hash;try{history.replaceState(null,'',location.pathname)}catch(e){}openCode(h)}
+if(/CREW-/i.test(location.hash))fromLink();
 window.__ws={yin,enc,dec};
