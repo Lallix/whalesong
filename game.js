@@ -51,7 +51,7 @@ async function start(lid,vs){
  if(l.k==='sing'&&!S.lo&&!await rangeTest(id))return;
  if(l.k==='learn')return learn(l,id);
  pg(0);
- sheet(`${whale()}<h1>${l.t}</h1>${vs?`<p><b>${esc(vs.n)} scored ${vs.s}. Can you beat it?</b></p>`:''}<p>${l.tip}</p><p><small>${l.k==='sing'?'First you listen, then it’s your turn. '+(['','One','Two','Three','Four','Five'][ROUNDS]||ROUNDS)+' rounds.':l.puffs?'Two tries, eight puffs each.':`Two tries. The goal is ${l.goal} seconds.`}</small></p><button class="btn" id="go">I’m ready</button>`);
+ sheet(`${whale()}<h1>${l.t}</h1>${vs?`<p><b>${esc(vs.n)} scored ${vs.s}. Can you beat it?</b></p>`:''}<p>${l.tip}</p><p><small>${l.k==='sing'?'First you listen, then it’s your turn. '+(['','One','Two','Three','Four','Five'][ROUNDS]||ROUNDS)+' rounds.':l.puffs?`Two tries, ${l.goal} puffs each.`:`Two tries. The goal is ${l.goal} seconds.`}</small></p><button class="btn" id="go">I’m ready</button>`);
  await tap(['go']);if(id!==session||!await needMic(id))return;
  startRec();
  const r=l.k==='breath'?await breath(l,id):await sing(l,id);
@@ -77,7 +77,7 @@ function sea(g,w,h,t){
  g.fillStyle='rgba(255,255,255,.10)';for(let i=0;i<4;i++){const x=w*(.1+i*.27);g.beginPath();g.moveTo(x,0);g.lineTo(x+50,0);g.lineTo(x-40,h);g.lineTo(x-150,h);g.fill()}
  g.fillStyle='#d6c6ff';g.beginPath();g.moveTo(0,h);g.lineTo(0,h-22);for(let x=0;x<=w+20;x+=20)g.lineTo(x,h-20-7*Math.sin((x+(reduce?0:t*24))/60));g.lineTo(w,h);g.fill();
 }
-function homeNote(l){const st=l.n.flatMap(n=>n[2]!=null?[n[0],n[2]]:[n[0]]),span=Math.max(...st),room=S.hi-S.lo-span-Math.max(...KEYS);return Math.round(S.lo+Math.max(0,room/2))}
+function homeNote(l){const st=l.n.flatMap(n=>n[2]!=null?[n[0],n[2]]:[n[0]]),span=Math.max(...st),room=S.hi-S.lo-span-Math.max(...KEYS);return Math.round(S.lo+room/2)}
 async function sing(l,id){
  const{g,fit}=canvas(),home=homeNote(l);say('Listen first');fit();
  const all=[];let sm=null;
@@ -100,7 +100,9 @@ async function sing(l,id){
     const ref=cur?tgt(cur):tm<0?notes[0].a:notes.at(-1).b;
     let sp=p;if(p!=null&&!finger)sp=ref+((((p-ref+6)%12)+12)%12-6);/* any octave is fine */
     if(sp!=null)sm=sm==null?sp:sm+(sp-sm)*.4;
-    const off=cur&&sp!=null?sp-tgt(cur):null;
+    let off=cur&&sp!=null?sp-tgt(cur):null;
+    if(off!=null&&cur.glide&&mode==='sing'){/* on a slide, anywhere the target was or is about to be counts, so sound delay isn't marked wrong */
+     const at=x=>cur.a+(cur.b-cur.a)*clamp((tm+x-cur.t)/cur.d,0,1),p1=at(-.35),p2=at(.2),l1=Math.min(p1,p2),h1=Math.max(p1,p2);off=sp>h1?sp-h1:sp<l1?sp-l1:0}
     if(mode==='sing'&&cur&&tm-cur.t>Math.min(.14,cur.d*.3)){cur.n++;if(off!=null){const a=Math.abs(off);cur.ok+=a<=.5?1:a<=1?.5:0;if(a<3)cur.dev.push(off)}}
     sea(g,w,h,ac.currentTime);
     g.lineCap='round';
@@ -150,7 +152,7 @@ async function breath(l,id){
   await loop(1.2,'Shh, stay quiet','Checking how noisy the room is',()=>{floor.push(rms());return{fill:0}});if(id!==session)return null;
   floor.sort((a,b)=>a-b);const th=Math.max(.004,floor[floor.length>>1]*2.5);
   await loop(3.2,'Breathe in slowly','Tummy out, shoulders still',t=>({fill:t/3,txt:String(Math.max(1,Math.ceil(3.2-t)))}));if(id!==session)return null;
-  if(l.puffs){let gap=1;await loop(9,'Puff! Eight short “ss”',finger?'Finger mode: tap the screen':'Leave a tiny gap after each one',t=>{const dt=t-prev;prev=t;const a=finger?fy!=null:rms()>th;if(a){if(gap>.07)held++;gap=0}else gap+=dt;pg((r+clamp(held/l.goal,0,1))/2);return{fill:a?1:.3,arc:held/l.goal,txt:held+' of '+l.goal,end:held>=l.goal||(held&&gap>2)}})}
+  if(l.puffs){let gap=1;await loop(l.goal+1,`Puff! ${l.goal} short “ss”`,finger?'Finger mode: tap the screen':'Leave a tiny gap after each one',t=>{const dt=t-prev;prev=t;const a=finger?fy!=null:rms()>th;if(a){if(gap>.07)held++;gap=0}else gap+=dt;pg((r+clamp(held/l.goal,0,1))/2);return{fill:a?1:.3,arc:held/l.goal,txt:held+' of '+l.goal,end:held>=l.goal||(held&&gap>2)}})}
   else await loop(l.goal+8,'Now “sss”, soft and even',finger?'Finger mode: press and hold the screen':`Aim for ${l.goal} seconds`,t=>{const dt=t-prev;prev=t;const a=finger?fy!=null:rms()>th;
    if(a){on=true;held+=dt+quiet;quiet=0}else if(on)quiet+=dt;
    pg((r+clamp(held/l.goal,0,1))/2);
@@ -158,7 +160,7 @@ async function breath(l,id){
   if(id!==session)return null;best.push(Math.min(held,l.goal));
   if(r===0){await loop(2.5,best[0]>=l.goal?'You made it!':l.puffs?`${best[0]} puffs`:`${best[0].toFixed(1)} seconds`,'Breathe normally. One more coming up.',()=>({fill:.4}));if(id!==session)return null}
  }
- const b=Math.max(...best);if(l.puffs)return{score:Math.round(b/l.goal*100),tip:b>=l.goal?'Eight crisp puffs. That bounce helps you sing fast notes cleanly.':'I counted '+b+'. Leave a clear little silence between puffs so I can tell them apart.'};return{score:Math.round(b/l.goal*100),tip:b>=l.goal?`A full ${l.goal} seconds. That steady air is what holds long notes up.`:b<1?'I didn’t catch your “sss”. Hold the phone closer and try once more.':`Your best was ${b.toFixed(1)} seconds. Let out less air at the start and it will last longer.`};
+ const b=Math.max(...best);if(l.puffs)return{score:Math.round(b/l.goal*100),tip:b>=l.goal?l.goal+' crisp puffs. That bounce helps you sing fast notes cleanly.':'I counted '+b+'. Leave a clear little silence between puffs so I can tell them apart.'};return{score:Math.round(b/l.goal*100),tip:b>=l.goal?`A full ${l.goal} seconds. That steady air is what holds long notes up.`:b<1?'I didn’t catch your “sss”. Hold the phone closer and try once more.':`Your best was ${b.toFixed(1)} seconds. Let out less air at the start and it will last longer.`};
 }
 async function learn(l,id){
  const n=l.cards.length+l.q.length;let right=0;
